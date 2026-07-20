@@ -1,26 +1,265 @@
 @import "tailwindcss";
 
+/* ============================================================
+   ESCAPE GAME — thème « Disparition inquiétante »
+   Ambiance : enquête nocturne, avis de recherche, ombre froide.
+   ============================================================ */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #08090b;
+  --bg-2: #0d0f13;
+  --panel: #101319;
+  --panel-2: #151922;
+  --edge: rgba(224, 222, 210, 0.09);
+  --edge-strong: rgba(224, 222, 210, 0.18);
+
+  --ink: #e7e3d7; /* blanc cendré */
+  --ink-dim: #9a978c;
+  --ink-faint: #63625b;
+
+  --blood: #b3372c; /* rouge séché — accent principal */
+  --blood-bright: #d64134;
+  --amber: #d8a24a; /* lueur de lampe */
+  --spectral: #6f8f8c; /* vert-de-gris froid */
+
+  --team-corbeau: #7d74c9;
+  --team-cendre: #d69a3c;
+  --team-brume: #4fa8a3;
+
+  --font-display: var(--font-display), "Courier New", monospace;
+  --font-body: var(--font-body), system-ui, sans-serif;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-ink: var(--ink);
+  --color-blood: var(--blood);
+  --color-amber: var(--amber);
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background:
+    radial-gradient(
+      120% 90% at 50% -10%,
+      rgba(179, 55, 44, 0.08),
+      transparent 60%
+    ),
+    radial-gradient(80% 60% at 50% 120%, rgba(111, 143, 140, 0.06), transparent 55%),
+    var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  letter-spacing: 0.01em;
+  position: relative;
+}
+
+/* grain filmique */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* vignette */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  box-shadow: inset 0 0 220px 40px rgba(0, 0, 0, 0.85);
+}
+
+/* le contenu passe au-dessus des overlays */
+body > * {
+  position: relative;
+  z-index: 2;
+}
+
+/* ---------- Typographie ---------- */
+
+.eg-display {
+  font-family: var(--font-display);
+  letter-spacing: 0.04em;
+}
+
+.eg-kicker {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.35em;
+  font-size: 0.72rem;
+  color: var(--ink-dim);
+}
+
+.eg-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 0.95;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.eg-stamp {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--blood-bright);
+  border: 2px solid var(--blood);
+  padding: 0.25em 0.7em;
+  transform: rotate(-4deg);
+  display: inline-block;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4);
+}
+
+/* ---------- Effets ---------- */
+
+.flicker {
+  animation: flicker 6s infinite steps(1);
+}
+@keyframes flicker {
+  0%,
+  19%,
+  21%,
+  55%,
+  57%,
+  100% {
+    opacity: 1;
+    text-shadow: 0 0 18px rgba(214, 65, 52, 0.35);
+  }
+  20%,
+  56% {
+    opacity: 0.72;
+    text-shadow: none;
+  }
+}
+
+.pulse-dot {
+  animation: pulseDot 2.2s ease-in-out infinite;
+}
+@keyframes pulseDot {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ---------- Composants ---------- */
+
+.panel {
+  background: linear-gradient(180deg, var(--panel), var(--panel-2));
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  box-shadow:
+    0 30px 60px -30px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+
+.eg-btn {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: 0.82rem;
+  padding: 0.85rem 1.5rem;
+  border-radius: 10px;
+  border: 1px solid var(--edge-strong);
+  background: var(--panel-2);
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    transform 0.12s ease,
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+.eg-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: var(--ink-dim);
+}
+.eg-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.eg-btn--danger {
+  background: linear-gradient(180deg, #7a271f, #5c1c16);
+  border-color: var(--blood);
+  color: #f4e7e4;
+}
+.eg-btn--danger:hover:not(:disabled) {
+  background: linear-gradient(180deg, #932f25, #6c211a);
+  border-color: var(--blood-bright);
+}
+.eg-btn--ghost {
+  background: transparent;
+}
+
+.eg-input {
+  font-family: var(--font-display);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  text-align: center;
+  font-size: 1.4rem;
+  padding: 1rem 1.25rem;
+  width: 100%;
+  color: var(--ink);
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--edge-strong);
+  border-radius: 10px;
+  outline: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.eg-input::placeholder {
+  color: var(--ink-faint);
+  letter-spacing: 0.2em;
+}
+.eg-input:focus {
+  border-color: var(--amber);
+  box-shadow: 0 0 0 3px rgba(216, 162, 74, 0.15);
+}
+
+.eg-quote {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  line-height: 1.7;
+  color: var(--ink-dim);
+  border-left: 2px solid var(--blood);
+  padding-left: 1.1rem;
+  font-style: italic;
+}
+
+.badge {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.68rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--edge-strong);
+}
+.badge--on {
+  color: #cdeec9;
+  border-color: rgba(120, 200, 110, 0.5);
+  background: rgba(80, 160, 70, 0.12);
+}
+.badge--off {
+  color: var(--ink-faint);
 }

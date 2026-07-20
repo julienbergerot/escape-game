@@ -1,36 +1,93 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Disparition — Escape Game
 
-## Getting Started
+Application Next.js pour animer un escape game entre amis, sur le thème
+d'une **disparition inquiétante** : retrouver la personne qui organisait
+ces soirées et qui, ce soir, a « disparu ».
 
-First, run the development server:
+## Principe
+
+1. La **vue générale** (`/board`) est projetée : intro + QR code.
+2. Chaque joueur scanne, tombe sur `/welcome`, résout une énigme qui
+   l'envoie chercher un **code caché**. Le code le rattache à l'une des
+   **3 équipes** (les gens ignorent au départ qu'il y a plusieurs camps).
+3. Quand les 3 équipes sont connectées, le board bascule sur l'écran de jeu.
+4. L'**organisateur** (`/admin`) lance la partie et suit les connexions.
+
+## Stack
+
+- **Next.js 16** (App Router) + **TypeScript** + **Tailwind v4**
+- **Supabase** (Postgres + **Realtime**) — sans RLS, tout via l'anon key
+- **TanStack Query** pour toutes les lectures/écritures (pas de `useEffect`
+  pour les données ; un seul `useEffect` isolé gère le canal Realtime)
+- **pnpm**
+
+## Mise en route
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
+
+# 1. Configurer Supabase
+cp .env.example .env.local        # puis remplir les clés
+
+# 2. Créer les tables + données de démo
+#    Supabase Dashboard > SQL Editor > coller supabase/schema.sql > Run
+
+# 3. Lancer
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Variables d'environnement (`.env.local`)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Variable | Où la trouver |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Project Settings > Data API > Project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Project Settings > Data API > anon public |
+| `NEXT_PUBLIC_APP_URL` | URL publique pour le QR code (voir ci-dessous) |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+> **QR code & téléphones** : `NEXT_PUBLIC_APP_URL` doit être joignable
+> depuis les téléphones. En dev, mets l'**IP locale** de ton PC
+> (ex. `http://192.168.1.42:3000`), pas `localhost`. En prod, l'URL Vercel.
 
-## Learn More
+## Pages
 
-To learn more about Next.js, take a look at the following resources:
+| Route | Rôle |
+|---|---|
+| `/` | Aiguillage (dev) |
+| `/board` | Vue projetée : intro + QR, suivi des équipes, écran « en cours » |
+| `/welcome` | Page joueur : énigme + saisie du code → révélation de l'équipe |
+| `/play` | Espace de l'équipe (épreuves à venir) |
+| `/admin` | Lancer la partie, suivre les connexions |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Codes de démo
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Cachés « physiquement » dans le décor (voir `supabase/schema.sql`) :
 
-## Deploy on Vercel
+- `OMBRE-317`, `SUAIRE-88` → Les Corbeaux
+- `CENDRE-204`, `BRAISE-51` → Les Cendres
+- `BRUME-742`, `ECHO-19` → La Brume
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Structure
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+app/
+  board/       vue projetée
+  welcome/     entrée joueur
+  play/        espace équipe
+  admin/       organisateur
+  components/  ConfigBanner
+lib/
+  supabase.ts    client + garde de config
+  queries.ts     fetchers + mutations (Supabase)
+  hooks.ts       useQuery / useMutation + useRealtimeSync
+  team-store.ts  équipe locale (useSyncExternalStore, sans useEffect)
+  types.ts
+supabase/schema.sql
+```
+
+## À faire ensuite
+
+- Écran de suivi des épreuves sur `/board` (placeholder « À FAIRE »)
+- Épreuves par équipe + validation auto sur `/play` (tables `challenges` /
+  `attempts` déjà prêtes)
+- Épreuves finales communes (phase `final`)
+- Statistiques par équipe (réussites, nb d'essais) à partir de `attempts`
