@@ -1,14 +1,21 @@
 "use client";
 
+import Link from "next/link";
 import { ConfigBanner } from "@/app/components/ConfigBanner";
 import {
+  useAllAttempts,
+  useAllChallenges,
   useGameState,
   useLaunchGame,
   useRealtimeSync,
   useResetGame,
+  useSetPhase,
   useTeams,
 } from "@/lib/hooks";
-import type { GameStatus } from "@/lib/types";
+import type { GamePhase, GameStatus } from "@/lib/types";
+import { FinalControl } from "./FinalControl";
+import { ReviewQueue } from "./ReviewQueue";
+import { StepsOverview } from "./StepsOverview";
 
 const STATUS_LABEL: Record<GameStatus, string> = {
   idle: "En attente",
@@ -20,21 +27,45 @@ export default function AdminPage() {
   useRealtimeSync();
   const game = useGameState();
   const teams = useTeams();
+  const challenges = useAllChallenges();
+  const attempts = useAllAttempts();
   const launch = useLaunchGame();
   const reset = useResetGame();
+  const setPhase = useSetPhase();
 
   const status = game.data?.status ?? "idle";
+  const phase: GamePhase = game.data?.current_phase ?? "intro";
+  const isFinal = phase === "final";
   const teamList = teams.data ?? [];
   const connected = teamList.filter((t) => t.connected).length;
 
   return (
     <main className="min-h-screen px-6 py-12" style={{ maxWidth: 900, margin: "0 auto" }}>
-      <p className="eg-kicker">Poste de commandement</p>
-      <h1 className="eg-title" style={{ fontSize: "2.6rem", margin: "0.3rem 0 2rem" }}>
-        Organisateur
-      </h1>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
+        <div>
+          <p className="eg-kicker">Poste de commandement</p>
+          <h1 className="eg-title" style={{ fontSize: "2.6rem", margin: "0.3rem 0 2rem" }}>
+            Organisateur
+          </h1>
+        </div>
+        <Link
+          href="/admin/epreuves"
+          className="eg-btn eg-btn--ghost"
+          style={{ fontSize: "0.72rem" }}
+        >
+          Gérer les épreuves →
+        </Link>
+      </div>
 
       <ConfigBanner />
+
+      {isFinal && <FinalControl />}
+
+      <ReviewQueue
+        teams={teamList}
+        challenges={challenges.data ?? []}
+        attempts={attempts.data ?? []}
+      />
 
       {/* État de la partie */}
       <section
@@ -82,6 +113,47 @@ export default function AdminPage() {
               Réinitialiser
             </button>
           </div>
+        </div>
+
+        {/* Bascule de phase — clique « épreuve finale » au bon moment. */}
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "1rem",
+            flexWrap: "wrap",
+            marginTop: "1.4rem",
+            paddingTop: "1.2rem",
+            borderTop: "1px solid var(--edge)",
+          }}
+        >
+          <div>
+            <span className="eg-kicker">Phase en cours</span>
+            <div className="eg-display" style={{ fontSize: "1.1rem" }}>
+              {isFinal ? "Épreuve finale" : "Parcours des équipes"}
+            </div>
+          </div>
+          {!isFinal ? (
+            <button
+              className="eg-btn eg-btn--danger"
+              onClick={() => {
+                if (confirm("Basculer en épreuve finale ? Les parcours des équipes seront verrouillés."))
+                  setPhase.mutate("final");
+              }}
+              disabled={setPhase.isPending || status !== "launched"}
+            >
+              Passer à l&apos;épreuve finale →
+            </button>
+          ) : (
+            <button
+              className="eg-btn eg-btn--ghost"
+              onClick={() => setPhase.mutate("independent")}
+              disabled={setPhase.isPending}
+            >
+              ← Revenir aux parcours
+            </button>
+          )}
         </div>
       </section>
 
@@ -151,6 +223,13 @@ export default function AdminPage() {
           </div>
         )}
       </section>
+
+      <StepsOverview
+        teams={teamList}
+        challenges={challenges.data ?? []}
+        attempts={attempts.data ?? []}
+        loading={challenges.isLoading || attempts.isLoading}
+      />
     </main>
   );
 }

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Le Pendu de l'Invocateur</title>
+<style>
+  :root{
+    --gold:#c8aa6e;
+    --gold-bright:#f0e6d2;
+    --blue-deep:#0a1428;
+    --blue:#091e2e;
+    --blue-mid:#0a323c;
+    --teal:#0ac8b9;
+    --teal-dark:#005a82;
+    --red:#c6443e;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Trebuchet MS','Segoe UI',sans-serif;
+    background:
+      radial-gradient(circle at 50% -10%, #123a4a 0%, transparent 55%),
+      linear-gradient(160deg,#010a13 0%,#0a1428 55%,#091015 100%);
+    color:var(--gold-bright);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+  }
+  .frame{
+    width:100%;
+    max-width:620px;
+    background:linear-gradient(180deg,rgba(10,32,48,.92),rgba(3,10,19,.96));
+    border:2px solid var(--gold);
+    border-radius:4px;
+    padding:34px 28px 30px;
+    position:relative;
+    box-shadow:0 0 40px rgba(10,200,185,.12),0 20px 60px rgba(0,0,0,.6);
+  }
+  .frame::before,.frame::after{
+    content:"";position:absolute;width:14px;height:14px;border:2px solid var(--teal);
+  }
+  .frame::before{top:-2px;left:-2px;border-right:none;border-bottom:none}
+  .frame::after{bottom:-2px;right:-2px;border-left:none;border-top:none}
+
+  .eyebrow{
+    text-align:center;letter-spacing:5px;font-size:11px;
+    color:var(--teal);text-transform:uppercase;margin-bottom:6px;
+  }
+  h1{
+    text-align:center;
+    font-size:30px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    background:linear-gradient(180deg,#f0e6d2,#c8aa6e 60%,#785a28);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    margin-bottom:4px;
+  }
+  .sub{text-align:center;color:#8fa9b4;font-size:13px;margin-bottom:22px}
+
+  .hr{height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:18px 0}
+
+  /* Nexus / vies */
+  .stage{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-bottom:8px;max-width:520px;margin-left:auto;margin-right:auto}
+  .life{
+    width:18px;height:18px;transform:rotate(45deg);
+    border:2px solid var(--teal);background:rgba(10,200,185,.15);
+    transition:all .4s ease;
+  }
+  .life.dead{
+    border-color:var(--red);background:rgba(198,68,62,.15);
+    box-shadow:0 0 12px rgba(198,68,62,.5);opacity:.5;
+  }
+  .lives-label{text-align:center;font-size:12px;color:#8fa9b4;letter-spacing:2px;margin-bottom:14px}
+
+  /* Mot */
+  .word{
+    display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:22px 0 6px;
+  }
+  .slot{
+    width:42px;height:54px;
+    border-bottom:3px solid var(--gold);
+    display:flex;align-items:center;justify-content:center;
+    font-size:32px;font-weight:bold;color:var(--gold-bright);
+  }
+  .slot.filled{animation:pop .3s ease}
+  @keyframes pop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+
+  /* Clavier */
+  .keys{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:22px}
+  .key{
+    width:42px;height:46px;
+    background:linear-gradient(180deg,#0a323c,#04141c);
+    border:1px solid var(--teal-dark);
+    color:var(--gold-bright);
+    font-size:17px;font-weight:bold;
+    border-radius:3px;cursor:pointer;
+    transition:all .15s ease;
+  }
+  .key:hover:not(:disabled){
+    border-color:var(--teal);color:var(--teal);
+    box-shadow:0 0 10px rgba(10,200,185,.4);transform:translateY(-2px);
+  }
+  .key:disabled{cursor:default;opacity:.35}
+  .key.good{background:linear-gradient(180deg,#0f5a3c,#053018);border-color:#1fd18b;color:#8ff0c0;opacity:1}
+  .key.bad{background:linear-gradient(180deg,#5a1a18,#2a0a08);border-color:var(--red);color:#f0a09c;opacity:1}
+
+  /* Résultat */
+  .result{text-align:center;margin-top:26px;min-height:10px}
+  .win{animation:fade .5s ease}
+  .win h2{
+    font-size:34px;letter-spacing:3px;text-transform:uppercase;
+    background:linear-gradient(180deg,#f0e6d2,#c8aa6e);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    margin-bottom:10px;text-shadow:0 0 30px rgba(200,170,110,.4);
+  }
+  .win p{color:#cde;font-size:15px;margin-bottom:16px}
+  .code{
+    display:inline-block;
+    padding:12px 30px;
+    font-size:26px;letter-spacing:8px;font-weight:bold;
+    color:var(--blue-deep);
+    background:linear-gradient(180deg,#f0e6d2,#c8aa6e);
+    border-radius:4px;
+    box-shadow:0 0 24px rgba(200,170,110,.5);
+  }
+  .lose h2{color:var(--red);font-size:26px;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px}
+  .lose p{color:#bcd;margin-bottom:16px}
+  @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1}}
+
+  .replay{
+    margin-top:6px;padding:11px 26px;
+    background:transparent;border:2px solid var(--gold);color:var(--gold-bright);
+    text-transform:uppercase;letter-spacing:2px;font-size:13px;font-weight:bold;
+    cursor:pointer;border-radius:3px;transition:all .2s;
+  }
+  .replay:hover{background:var(--gold);color:var(--blue-deep)}
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="eyebrow">◆ Faille de l'invocateur ◆</div>
+    <h1>Le Pendu</h1>
+    <p class="sub">Devine le mot pour recevoir ton code d'accès</p>
+
+    <div class="hr"></div>
+
+    <div class="stage" id="stage"></div>
+    <div class="lives-label" id="livesLabel"></div>
+
+    <div class="word" id="word"></div>
+
+    <div class="keys" id="keys"></div>
+
+    <div class="result" id="result"></div>
+  </div>
+
+<script>
+  const ANSWER = "CONSEIL";
+  const MAX_ERRORS = 26;
+  const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+
+  let guessed, errors, over;
+
+  const stageEl = document.getElementById("stage");
+  const livesLabel = document.getElementById("livesLabel");
+  const wordEl  = document.getElementById("word");
+  const keysEl  = document.getElementById("keys");
+  const resultEl= document.getElementById("result");
+
+  function init(){
+    guessed = new Set();
+    errors = 0;
+    over = false;
+    resultEl.innerHTML = "";
+    buildStage();
+    buildKeys();
+    render();
+  }
+
+  function buildStage(){
+    stageEl.innerHTML = "";
+    for(let i=0;i<MAX_ERRORS;i++){
+      const d = document.createElement("div");
+      d.className = "life";
+      stageEl.appendChild(d);
+    }
+  }
+
+  function buildKeys(){
+    keysEl.innerHTML = "";
+    ALPHABET.forEach(letter=>{
+      const b = document.createElement("button");
+      b.className = "key";
+      b.textContent = letter;
+      b.onclick = ()=>guess(letter,b);
+      keysEl.appendChild(b);
+    });
+  }
+
+  function guess(letter,btn){
+    if(over || guessed.has(letter)) return;
+    guessed.add(letter);
+    btn.disabled = true;
+    if(ANSWER.includes(letter)){
+      btn.classList.add("good");
+    }else{
+      btn.classList.add("bad");
+      errors++;
+    }
+    render();
+    checkEnd();
+  }
+
+  function render(){
+    // vies
+    [...stageEl.children].forEach((el,i)=>{
+      el.classList.toggle("dead", i < errors);
+    });
+    livesLabel.textContent = `Nexus : ${MAX_ERRORS - errors} / ${MAX_ERRORS}`;
+
+    // mot
+    wordEl.innerHTML = "";
+    for(const ch of ANSWER){
+      const s = document.createElement("div");
+      s.className = "slot";
+      if(guessed.has(ch)){ s.textContent = ch; s.classList.add("filled"); }
+      wordEl.appendChild(s);
+    }
+  }
+
+  function checkEnd(){
+    const won = [...ANSWER].every(ch=>guessed.has(ch));
+    if(won){ finish(true); return; }
+    if(errors >= MAX_ERRORS){ finish(false); }
+  }
+
+  function finish(won){
+    over = true;
+    [...keysEl.children].forEach(b=>b.disabled=true);
+    if(won){
+      resultEl.innerHTML = `
+        <div class="win">
+          <h2>Bravo&nbsp;!</h2>
+          <p>Vous pouvez rentrer ce code dans l'application :</p>
+          <div class="code">CONSEIL</div>
+          <p style="margin-top:16px">Cliquez sur <strong>Rejouer</strong> pour l'équipe suivante&nbsp;!</p>
+        </div>
+        <button class="replay" onclick="init()">Rejouer</button>`;
+    }else{
+      resultEl.innerHTML = `
+        <div class="lose">
+          <h2>Défaite...</h2>
+          <p>Le mot était <strong>${ANSWER}</strong>. Retentez votre chance&nbsp;!</p>
+        </div>
+        <button class="replay" onclick="init()">Rejouer</button>`;
+    }
+  }
+
+  document.addEventListener("keydown",(e)=>{
+    const L = e.key.toUpperCase();
+    if(ALPHABET.includes(L)){
+      const btn = [...keysEl.children].find(b=>b.textContent===L);
+      if(btn && !btn.disabled) guess(L,btn);
+    }
+  });
+
+  init();
+</script>
+</body>
+</html>

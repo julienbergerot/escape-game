@@ -2,8 +2,14 @@
 
 import { QRCodeCanvas } from "qrcode.react";
 import { ConfigBanner } from "@/app/components/ConfigBanner";
-import { useGameState, useRealtimeSync, useTeams } from "@/lib/hooks";
-import type { Team } from "@/lib/types";
+import {
+  useAllAttempts,
+  useGameState,
+  useRealtimeSync,
+  useTeams,
+} from "@/lib/hooks";
+import type { Attempt, Team } from "@/lib/types";
+import { FinalBoard } from "./FinalBoard";
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "";
 const JOIN_URL = APP_URL ? `${APP_URL.replace(/\/$/, "")}/welcome` : "";
@@ -12,12 +18,14 @@ export default function BoardPage() {
   useRealtimeSync();
   const game = useGameState();
   const teams = useTeams();
+  const attempts = useAllAttempts();
 
   const teamList = teams.data ?? [];
   const connected = teamList.filter((t) => t.connected).length;
   const total = teamList.length || 3;
   const allConnected = total > 0 && connected >= total;
   const launched = game.data?.status === "launched";
+  const isFinal = game.data?.current_phase === "final";
 
   return (
     <main className="min-h-screen flex flex-col items-center justify-center px-6 py-12 text-center">
@@ -39,8 +47,10 @@ export default function BoardPage() {
 
       {!launched ? (
         <StandbyView />
+      ) : isFinal ? (
+        <FinalBoard />
       ) : allConnected ? (
-        <InProgressPlaceholder />
+        <Scoreboard teams={teamList} attempts={attempts.data ?? []} />
       ) : (
         <JoinView teams={teamList} connected={connected} total={total} />
       )}
@@ -175,22 +185,57 @@ function TeamSlot({ team }: { team: Team }) {
   );
 }
 
-function InProgressPlaceholder() {
+function Scoreboard({ teams, attempts }: { teams: Team[]; attempts: Attempt[] }) {
+  const rows = teams
+    .map((t) => {
+      const solved = new Set(
+        attempts
+          .filter((a) => a.team_id === t.id && a.is_correct)
+          .map((a) => a.challenge_id),
+      ).size;
+      return { team: t, solved };
+    })
+    .sort((a, b) => b.solved - a.solved);
+
   return (
-    <div className="panel" style={{ padding: "3rem 3.5rem", maxWidth: 640 }}>
+    <div style={{ width: "100%", maxWidth: 900 }}>
       <span className="eg-stamp">En cours</span>
-      <h2 className="eg-title" style={{ fontSize: "2rem", margin: "1.5rem 0 0.8rem" }}>
-        Les trois équipes sont réunies.
-      </h2>
-      <p style={{ color: "var(--ink-dim)" }}>
-        L&apos;enquête peut commencer.
+      <p className="eg-kicker" style={{ marginTop: "1.4rem" }}>
+        Progression de l&apos;enquête
       </p>
-      <p
-        className="eg-kicker"
-        style={{ color: "var(--blood-bright)", marginTop: "2rem" }}
+
+      <div
+        className="grid"
+        style={{
+          gridTemplateColumns: `repeat(${teams.length || 3}, 1fr)`,
+          gap: "1.4rem",
+          marginTop: "1.2rem",
+        }}
       >
-        [ À FAIRE — écran de suivi des épreuves ]
-      </p>
+        {rows.map((r) => (
+          <div
+            key={r.team.id}
+            className="panel"
+            style={{ padding: "2rem 1.5rem", borderColor: r.team.color }}
+          >
+            <div
+              className="eg-display"
+              style={{ color: r.team.color, fontSize: "1.15rem" }}
+            >
+              {r.team.name}
+            </div>
+            <div
+              className="eg-title flicker"
+              style={{ fontSize: "clamp(3rem, 7vw, 5rem)", margin: "0.4rem 0" }}
+            >
+              {r.solved}
+            </div>
+            <div className="eg-kicker">
+              étape{r.solved > 1 ? "s" : ""} réussie{r.solved > 1 ? "s" : ""}
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

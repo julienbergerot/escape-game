@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LoLdle — Devine le thème</title>
+<style>
+  :root{
+    --gold:#c8aa6e;
+    --gold-bright:#f0e6d2;
+    --blue-deep:#0a1428;
+    --teal:#0ac8b9;
+    --teal-dark:#005a82;
+    --red:#c6443e;
+    --arcane:#5b3a8c;
+    --arcane-glow:#a06bff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Trebuchet MS','Segoe UI',sans-serif;
+    background:
+      radial-gradient(circle at 50% -10%, #2a1650 0%, transparent 55%),
+      linear-gradient(160deg,#010a13 0%,#0a1428 55%,#12081f 100%);
+    color:var(--gold-bright);
+    min-height:100vh;
+    display:flex;align-items:center;justify-content:center;
+    padding:24px;
+  }
+  .frame{
+    width:100%;max-width:620px;
+    background:linear-gradient(180deg,rgba(18,10,32,.92),rgba(3,10,19,.96));
+    border:2px solid var(--gold);
+    border-radius:4px;
+    padding:34px 28px 30px;
+    position:relative;
+    box-shadow:0 0 40px rgba(160,107,255,.15),0 20px 60px rgba(0,0,0,.6);
+  }
+  .frame::before,.frame::after{
+    content:"";position:absolute;width:14px;height:14px;border:2px solid var(--arcane-glow);
+  }
+  .frame::before{top:-2px;left:-2px;border-right:none;border-bottom:none}
+  .frame::after{bottom:-2px;right:-2px;border-left:none;border-top:none}
+
+  .eyebrow{
+    text-align:center;letter-spacing:5px;font-size:11px;
+    color:var(--arcane-glow);text-transform:uppercase;margin-bottom:6px;
+  }
+  h1{
+    text-align:center;font-size:30px;letter-spacing:2px;text-transform:uppercase;
+    background:linear-gradient(180deg,#f0e6d2,#c8aa6e 60%,#785a28);
+    -webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:4px;
+  }
+  .sub{text-align:center;color:#a99bc4;font-size:13px;margin-bottom:20px}
+  .hr{height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:16px 0}
+
+  /* Image */
+  .imgwrap{
+    position:relative;width:100%;max-width:360px;aspect-ratio:1/1;
+    margin:0 auto;border:2px solid var(--arcane);border-radius:6px;overflow:hidden;
+    box-shadow:0 0 26px rgba(160,107,255,.3);
+  }
+  .imgwrap img{
+    width:100%;height:100%;object-fit:cover;display:block;
+    filter:blur(18px) saturate(1.15);
+    transform:scale(1.1);
+    transition:filter .8s ease, transform 1.2s ease;
+  }
+  .imgwrap.reveal img{filter:blur(0) saturate(1.05);transform:scale(1)}
+  .imgwrap::after{
+    content:"?";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-size:90px;font-weight:bold;color:rgba(240,230,210,.25);
+    text-shadow:0 0 30px rgba(160,107,255,.6);pointer-events:none;transition:opacity .6s;
+  }
+  .imgwrap.reveal::after{opacity:0}
+
+  /* Saisie */
+  .tries{text-align:center;font-size:12px;color:#a99bc4;letter-spacing:2px;margin:16px 0 12px}
+  .form{display:flex;gap:10px;justify-content:center;margin-bottom:6px}
+  .form input{
+    flex:1;max-width:320px;padding:13px 16px;font-size:16px;
+    background:rgba(10,20,40,.8);border:1px solid var(--teal-dark);border-radius:3px;
+    color:var(--gold-bright);letter-spacing:1px;outline:none;transition:.2s;
+  }
+  .form input:focus{border-color:var(--arcane-glow);box-shadow:0 0 10px rgba(160,107,255,.4)}
+  .form button{
+    padding:0 22px;background:linear-gradient(180deg,#5b3a8c,#2a1650);
+    border:1px solid var(--arcane-glow);color:var(--gold-bright);
+    font-weight:bold;letter-spacing:1px;text-transform:uppercase;font-size:13px;
+    border-radius:3px;cursor:pointer;transition:.2s;
+  }
+  .form button:hover{box-shadow:0 0 14px rgba(160,107,255,.5);transform:translateY(-1px)}
+
+  .feedback{text-align:center;min-height:20px;color:var(--red);font-size:14px;margin-top:4px}
+
+  /* Indices */
+  .hints{margin-top:18px;display:flex;flex-direction:column;gap:10px}
+  .hint{
+    padding:12px 16px;border-left:3px solid var(--arcane-glow);
+    background:rgba(91,58,140,.18);border-radius:0 4px 4px 0;
+    font-size:14px;color:#dcd2f0;display:flex;gap:10px;align-items:center;
+    animation:slide .5s ease;
+  }
+  .hint .tag{color:var(--arcane-glow);font-weight:bold;letter-spacing:1px;font-size:12px;white-space:nowrap}
+  @keyframes slide{from{opacity:0;transform:translateX(-14px)}to{opacity:1}}
+
+  /* Résultat */
+  .result{text-align:center;margin-top:24px}
+  .win{animation:fade .5s ease}
+  .win h2{
+    font-size:34px;letter-spacing:3px;text-transform:uppercase;
+    background:linear-gradient(180deg,#f0e6d2,#c8aa6e);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    margin-bottom:10px;text-shadow:0 0 30px rgba(200,170,110,.4);
+  }
+  .win p{color:#cde;font-size:15px;margin-bottom:14px}
+  .code{
+    display:inline-block;padding:12px 30px;font-size:26px;letter-spacing:8px;font-weight:bold;
+    color:var(--blue-deep);background:linear-gradient(180deg,#f0e6d2,#c8aa6e);
+    border-radius:4px;box-shadow:0 0 24px rgba(200,170,110,.5);
+  }
+  @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1}}
+
+  .replay{
+    margin-top:14px;padding:11px 26px;background:transparent;border:2px solid var(--gold);
+    color:var(--gold-bright);text-transform:uppercase;letter-spacing:2px;font-size:13px;font-weight:bold;
+    cursor:pointer;border-radius:3px;transition:.2s;
+  }
+  .replay:hover{background:var(--gold);color:var(--blue-deep)}
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="eyebrow">◆ Énigme visuelle ◆</div>
+    <h1>Devine le thème</h1>
+    <p class="sub">Quelle est l'œuvre cachée derrière ce flou&nbsp;?</p>
+
+    <div class="hr"></div>
+
+    <div class="imgwrap" id="imgwrap">
+      <img src="arcane.webp" alt="image mystère">
+    </div>
+
+    <div class="tries" id="tries">Essais : 0</div>
+
+    <form class="form" id="form" autocomplete="off">
+      <input type="text" id="guess" placeholder="Ta réponse…" aria-label="Ta réponse">
+      <button type="submit">Valider</button>
+    </form>
+    <div class="feedback" id="feedback"></div>
+
+    <div class="hints" id="hints"></div>
+
+    <div class="result" id="result"></div>
+  </div>
+
+<script>
+  const ANSWER = "ARCANE";
+  const HINTS = [
+    "Peut-être qu'il faut regarder des indices précédents",
+    "On ne recherche pas un champion",
+    "En vrai c'est chaud de toujours pas avoir trouvé là"
+  ];
+  // À combien d'essais chaque indice apparaît
+  const HINT_AT = [3, 5, 7];
+  const BASE_BLUR = 18; // px
+
+  let tries, revealedHints, over;
+
+  const imgwrap  = document.getElementById("imgwrap");
+  const imgEl    = imgwrap.querySelector("img");
+  const triesEl  = document.getElementById("tries");
+  const form     = document.getElementById("form");
+  const input    = document.getElementById("guess");
+  const feedback = document.getElementById("feedback");
+  const hintsEl  = document.getElementById("hints");
+  const resultEl = document.getElementById("result");
+
+  function normalize(s){
+    return s.trim().toUpperCase()
+      .normalize("NFD").replace(/[̀-ͯ]/g,"") // enlève les accents
+      .replace(/[^A-Z0-9]/g,"");                       // enlève espaces/ponctuation
+  }
+
+  function init(){
+    tries = 0;
+    revealedHints = 0;
+    over = false;
+    hintsEl.innerHTML = "";
+    resultEl.innerHTML = "";
+    feedback.textContent = "";
+    triesEl.textContent = "Essais : 0";
+    imgwrap.classList.remove("reveal");
+    imgEl.style.filter = `blur(${BASE_BLUR}px) saturate(1.15)`;
+    input.value = "";
+    input.disabled = false;
+    form.querySelector("button").disabled = false;
+    input.focus();
+  }
+
+  function updateBlur(){
+    // le flou diminue à chaque essai raté, sans jamais tout révéler
+    const blur = Math.max(3, BASE_BLUR - tries * 0.6);
+    imgEl.style.filter = `blur(${blur}px) saturate(1.15)`;
+  }
+
+  function maybeRevealHints(){
+    // affiche tous les indices dont le seuil est atteint
+    while(revealedHints < HINTS.length && tries >= HINT_AT[revealedHints]){
+      const h = document.createElement("div");
+      h.className = "hint";
+      h.innerHTML = `<span class="tag">Indice ${revealedHints+1}</span><span>${HINTS[revealedHints]}</span>`;
+      hintsEl.appendChild(h);
+      revealedHints++;
+    }
+  }
+
+  form.addEventListener("submit",(e)=>{
+    e.preventDefault();
+    if(over) return;
+    const val = input.value;
+    if(!normalize(val)) return;
+
+    tries++;
+    triesEl.textContent = "Essais : " + tries;
+
+    if(normalize(val) === ANSWER){
+      win();
+    }else{
+      feedback.textContent = "« " + val.trim() + " »… ce n'est pas ça.";
+      updateBlur();
+      maybeRevealHints();
+      input.value = "";
+      input.focus();
+    }
+  });
+
+  function win(){
+    over = true;
+    feedback.textContent = "";
+    input.disabled = true;
+    form.querySelector("button").disabled = true;
+    imgEl.style.filter = "";           // laisse la classe .reveal dé-flouter totalement
+    imgwrap.classList.add("reveal");
+    resultEl.innerHTML = `
+      <div class="win">
+        <h2>Bravo&nbsp;!</h2>
+        <p>C'était bien <strong>ARCANE</strong>. Vous pouvez rentrer ce code dans l'application :</p>
+        <div class="code">ARCANE</div>
+        <p style="margin-top:16px">Cliquez sur <strong>Rejouer</strong> pour l'équipe suivante&nbsp;!</p>
+      </div>
+      <button class="replay" onclick="init()">Rejouer</button>`;
+  }
+
+  init();
+</script>
+</body>
+</html>

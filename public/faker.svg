@@ -1,0 +1,17 @@
+<!-- PLACEHOLDER — remplace ce fichier par la tête de Faker en SVG.
+     Garde un viewBox carré pour un rendu propre dans le mini-jeu. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <defs>
+    <radialGradient id="g" cx="40%" cy="35%" r="75%">
+      <stop offset="0%" stop-color="#f4d9b0"/>
+      <stop offset="100%" stop-color="#d8a24a"/>
+    </radialGradient>
+  </defs>
+  <circle cx="50" cy="50" r="46" fill="url(#g)" stroke="#3a2a12" stroke-width="3"/>
+  <path d="M14 40 Q50 4 86 40 Q70 26 50 26 Q30 26 14 40 Z" fill="#241a10"/>
+  <circle cx="37" cy="52" r="6" fill="#241a10"/>
+  <circle cx="63" cy="52" r="6" fill="#241a10"/>
+  <circle cx="39" cy="50" r="2" fill="#fff"/>
+  <circle cx="65" cy="50" r="2" fill="#fff"/>
+  <path d="M38 70 Q50 80 62 70" fill="none" stroke="#3a2a12" stroke-width="3" stroke-linecap="round"/>
+</svg>
