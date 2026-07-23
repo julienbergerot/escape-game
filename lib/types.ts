@@ -28,7 +28,7 @@ export const EMPTY_FINAL_STATE: FinalState = {
   quizReveal: false,
 };
 
-export type FinalSegmentKind = "blindtest" | "task" | "quiz" | "reveal";
+export type FinalSegmentKind = "blindtest" | "task" | "quiz" | "reveal" | "outro";
 
 export interface BlindtestFinalConfig {
   title?: string;
@@ -58,11 +58,19 @@ export interface RevealFinalConfig {
   text: string;
 }
 
+/** Écran de clôture, affiché en fin de finale (l'orga clique « Continuer »). */
+export interface OutroFinalConfig {
+  title?: string;
+  text?: string; // sous-texte optionnel
+  imageUrl?: string; // image de fin (ex. "/disparue-pasteque.png" dans public/)
+}
+
 export type FinalSegmentConfig =
   | BlindtestFinalConfig
   | TaskFinalConfig
   | QuizFinalConfig
-  | RevealFinalConfig;
+  | RevealFinalConfig
+  | OutroFinalConfig;
 
 export interface FinalSegment {
   id: string;

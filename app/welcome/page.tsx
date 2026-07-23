@@ -112,15 +112,17 @@ function TeamWelcome() {
         </h1>
 
         <p style={{ color: "var(--ink-dim)", lineHeight: 1.75, marginBottom: "1.2rem" }}>
-          Tu es désormais l&apos;équipe <strong style={{ color: "var(--ink)" }}>{team.name}</strong>.
-          Lorem ipsum dolor sit amet, consectetur adipiscing elit. Choisis un
-          partenaire de confiance, éloigne-toi des autres, et rends-toi dans un
-          lieu à l&apos;écart où personne ne pourra vous entendre.
+          Le sort en est jeté : tu rejoins l&apos;équipe{" "}
+          <strong style={{ color: "var(--ink)" }}>{team.name}</strong>. Quelqu&apos;un a
+          disparu ce soir, et c&apos;est à vous de remonter sa trace. Choisis le
+          coéquipier en qui tu as le plus confiance — vous ne serez que deux — puis
+          éloignez-vous discrètement des autres camps.
         </p>
         <p style={{ color: "var(--ink-dim)", lineHeight: 1.75, marginBottom: "1.8rem" }}>
-          Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Là,
-          seuls dans l&apos;ombre, votre aventure commencera. Ne faites confiance
-          à personne d&apos;autre.
+          Trouvez un endroit à l&apos;écart, où personne ne pourra vous entendre ni
+          voir vos indices. Là, dans l&apos;ombre, votre enquête commence. Chaque
+          fragment compte, et le temps joue contre vous. Ne faites confiance à
+          personne d&apos;autre.
         </p>
 
         <Link href="/play" className="eg-btn eg-btn--danger" style={{ display: "inline-block" }}>

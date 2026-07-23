@@ -7,6 +7,7 @@ import {
   type BlindtestFinalConfig,
   type FinalSegment,
   type FinalState,
+  type OutroFinalConfig,
   type QuizFinalConfig,
   type RevealFinalConfig,
   type TaskFinalConfig,
@@ -17,6 +18,7 @@ const KIND_LABEL: Record<FinalSegment["kind"], string> = {
   task: "Épreuve physique",
   quiz: "Mini-jeu vidéo",
   reveal: "Indice final",
+  outro: "Écran de fin",
 };
 
 export function FinalControl() {
@@ -118,6 +120,9 @@ export function FinalControl() {
             revealed={state.reveal}
             onToggleReveal={() => write({ reveal: !state.reveal })}
           />
+        )}
+        {current.kind === "outro" && (
+          <OutroControls config={current.config as OutroFinalConfig} />
         )}
       </div>
 
@@ -279,6 +284,20 @@ function RevealControls({
         {revealed ? "Masquer l'indice" : "Révéler l'indice final"}
       </button>
     </div>
+  );
+}
+
+function OutroControls({ config }: { config: OutroFinalConfig }) {
+  return (
+    <p style={{ color: "var(--ink-dim)", marginTop: "0.6rem" }}>
+      {config.title ?? "Écran de fin"}
+      {config.text ? ` — ${config.text}` : ""}
+      <br />
+      <span style={{ fontSize: "0.8rem", color: "var(--ink-faint)" }}>
+        Écran de clôture affiché sur /board. C&apos;est le dernier segment.
+        {config.imageUrl ? ` Image : ${config.imageUrl}` : " (aucune image)"}
+      </span>
+    </p>
   );
 }
 

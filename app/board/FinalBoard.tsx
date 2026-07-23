@@ -6,6 +6,7 @@ import {
   type BlindtestFinalConfig,
   type FinalSegment,
   type FinalState,
+  type OutroFinalConfig,
   type QuizFinalConfig,
   type RevealFinalConfig,
   type TaskFinalConfig,
@@ -58,6 +59,9 @@ export function FinalBoard() {
         )}
         {segment.kind === "reveal" && (
           <RevealView config={segment.config as RevealFinalConfig} state={state} />
+        )}
+        {segment.kind === "outro" && (
+          <OutroView config={segment.config as OutroFinalConfig} />
         )}
       </div>
 
@@ -186,10 +190,53 @@ function RevealView({ config, state }: { config: RevealFinalConfig; state: Final
   return (
     <p
       className="eg-title flicker"
-      style={{ fontSize: "clamp(2.4rem, 7vw, 5rem)", lineHeight: 1.15, textAlign: "center" }}
+      style={{ fontSize: "clamp(1.3rem, 3.2vw, 2.2rem)", lineHeight: 1.35, textAlign: "center" }}
     >
       {config.text}
     </p>
+  );
+}
+
+function OutroView({ config }: { config: OutroFinalConfig }) {
+  return (
+    <div className="panel" style={{ padding: "3.5rem 3rem", textAlign: "center" }}>
+      <span className="eg-stamp" style={{ color: "var(--amber)" }}>
+        Fin de l&apos;enquête
+      </span>
+      <p
+        className="eg-title flicker"
+        style={{
+          fontSize: "clamp(2rem, 6vw, 4rem)",
+          lineHeight: 1.15,
+          marginTop: "1.4rem",
+        }}
+      >
+        {config.title ?? "Merci d'avoir joué."}
+      </p>
+      {config.imageUrl && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={config.imageUrl}
+          alt=""
+          style={{
+            display: "block",
+            margin: "1.8rem auto 0",
+            maxWidth: "min(100%, 480px)",
+            maxHeight: "50vh",
+            borderRadius: 16,
+            border: "1px solid var(--edge)",
+          }}
+        />
+      )}
+      {config.text && (
+        <p
+          className="eg-display"
+          style={{ fontSize: "clamp(1.2rem, 3vw, 1.8rem)", marginTop: "1.4rem", lineHeight: 1.4 }}
+        >
+          {config.text}
+        </p>
+      )}
+    </div>
   );
 }
 
