@@ -91,7 +91,7 @@ with sections_content(section, pos, is_final, ctype, title, intro, reward, confi
   (3, 1, false, 'blind_test', $x$Transition 4$x$,
    $x$Écoutez. Ces morceaux ont un point commun.$x$,
    $x$Direction la cuisine ! D'ailleurs, saviez-vous que Jérémy est devenu végé ?$x$,
-   $x${"tracks":[{"url":"https://oeuqiwkxgbktbvjhrwxf.supabase.co/storage/v1/object/public/blind-test/jeremy-vegedream.mp3","label":"Morceau 1"},{"url":"https://oeuqiwkxgbktbvjhrwxf.supabase.co/storage/v1/object/public/blind-test/jeremy-2.mp3","label":"Morceau 2"},{"url":"https://oeuqiwkxgbktbvjhrwxf.supabase.co/storage/v1/object/public/blind-test/jeremy-3.mp3","label":"Morceau 3"}],"questions":[{"key":"q1","label":"Où aller ?","placeholder":"...","answers":["cuisine","la cuisine"]}]}$x$),
+   $x${"tracks":[{"url":"https://oeuqiwkxgbktbvjhrwxf.supabase.co/storage/v1/object/public/blind-test/vegedream.mp3","label":"Morceau 1"},{"url":"https://oeuqiwkxgbktbvjhrwxf.supabase.co/storage/v1/object/public/blind-test/ratatouille.mp3","label":"Morceau 2"},{"url":"https://oeuqiwkxgbktbvjhrwxf.supabase.co/storage/v1/object/public/blind-test/pilots.mp3","label":"Morceau 3"}],"questions":[{"key":"q1","label":"Où aller ?","placeholder":"...","answers":["cuisine","la cuisine"]}]}$x$),
 
   (3, 2, false, 'cadenas', $x$Le code de la cuisine$x$, null,
    $x$Félicitations ! Jérémy cherche toujours à grimper plus haut. Bloqué sur le frigo, il veut atteindre le plafond : aidez-le à empiler jusqu'en haut.$x$,

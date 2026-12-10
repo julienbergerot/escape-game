@@ -29,11 +29,9 @@ values (1, 'blindtest', $x${
   "question": "Ces morceaux ont un point commun. Vers quel endroit doivent-ils vous mener ?",
   "answer": "billard",
   "tracks": [
-    {"url":"https://oeuqiwkxgbktbvjhrwxf.supabase.co/storage/v1/object/public/blind-test/cdm-1.mp3","label":"Morceau 1"},
-    {"url":"https://oeuqiwkxgbktbvjhrwxf.supabase.co/storage/v1/object/public/blind-test/cdm-2.mp3","label":"Morceau 2"},
-    {"url":"https://oeuqiwkxgbktbvjhrwxf.supabase.co/storage/v1/object/public/blind-test/cdm-3.mp3","label":"Morceau 3"},
-    {"url":"https://oeuqiwkxgbktbvjhrwxf.supabase.co/storage/v1/object/public/blind-test/cdm-4.mp3","label":"Morceau 4"},
-    {"url":"https://oeuqiwkxgbktbvjhrwxf.supabase.co/storage/v1/object/public/blind-test/cdm-5.mp3","label":"Morceau 5"}
+    {"url":"https://oeuqiwkxgbktbvjhrwxf.supabase.co/storage/v1/object/public/blind-test/flower.mp3","label":"Morceau 1"},
+    {"url":"https://oeuqiwkxgbktbvjhrwxf.supabase.co/storage/v1/object/public/blind-test/marseillaise.mp3","label":"Morceau 2"},
+    {"url":"https://oeuqiwkxgbktbvjhrwxf.supabase.co/storage/v1/object/public/blind-test/shakira.mp3","label":"Morceau 3"}
   ]
 }$x$::jsonb);
 
@@ -49,11 +47,11 @@ insert into final_segments (ord, kind, config)
 values (3, 'quiz', $x${
   "title": "Souvenirs en images",
   "pairs": [
-    {"videoUrl":"https://oeuqiwkxgbktbvjhrwxf.supabase.co/storage/v1/object/public/blind-test/faute%201.mov","question":"[QUESTION 1]","answer":"[RÉPONSE 1]"},
-    {"videoUrl":"https://oeuqiwkxgbktbvjhrwxf.supabase.co/storage/v1/object/public/blind-test/faute%202.mov","question":"[QUESTION 2]","answer":"[RÉPONSE 2]"},
-    {"videoUrl":"https://oeuqiwkxgbktbvjhrwxf.supabase.co/storage/v1/object/public/blind-test/faute%203.mov","question":"[QUESTION 3]","answer":"[RÉPONSE 3]"},
-    {"videoUrl":"https://oeuqiwkxgbktbvjhrwxf.supabase.co/storage/v1/object/public/blind-test/faute%204.mov","question":"[QUESTION 4]","answer":"[RÉPONSE 4]"},
-    {"videoUrl":"https://oeuqiwkxgbktbvjhrwxf.supabase.co/storage/v1/object/public/blind-test/faute%205.mov","question":"[QUESTION 5]","answer":"[RÉPONSE 5]"}
+    {"videoUrl":"https://oeuqiwkxgbktbvjhrwxf.supabase.co/storage/v1/object/public/blind-test/faute%201.mov","question":"Cette vidéo représente-t-elle une faute du Paraguay ?","answer":"Oui"},
+    {"videoUrl":"https://oeuqiwkxgbktbvjhrwxf.supabase.co/storage/v1/object/public/blind-test/faute%202.mov","question":"Donner un coup de poing au foot, est-ce autorisé ?","answer":"Oui, pour le Paraguay"},
+    {"videoUrl":"https://oeuqiwkxgbktbvjhrwxf.supabase.co/storage/v1/object/public/blind-test/faute%203.mov","question":"Creuser un trou comme à la plage, mais sur le stade pendant un match : est-ce légal au foot ?","answer":"Oui, pour le Paraguay"},
+    {"videoUrl":"https://oeuqiwkxgbktbvjhrwxf.supabase.co/storage/v1/object/public/blind-test/faute%204.mov","question":"L'Argentine a-t-elle le droit d'obstruer le passage plus que les autres équipes ?","answer":"Oui, selon la FIFA"},
+    {"videoUrl":"https://oeuqiwkxgbktbvjhrwxf.supabase.co/storage/v1/object/public/blind-test/faute%205.mov","question":"Même question, même réponse — mais on vous met un deuxième extrait quand même !","answer":"Oui, selon la FIFA"}
   ]
 }$x$::jsonb);
 

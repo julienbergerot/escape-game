@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# vidéos perso (lourdes, non publiées)
+external/public/videos/
