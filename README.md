@@ -1,8 +1,21 @@
 # Disparition — Escape Game
 
-Application Next.js pour animer un escape game entre amis, sur le thème
-d'une **disparition inquiétante** : retrouver la personne qui organisait
+> Application temps réel pour animer un escape game entre amis : un écran projeté, un téléphone par joueur, trois équipes qui s'ignorent au départ.
+
+Thème : une **disparition inquiétante**. Il faut retrouver la personne qui organisait
 ces soirées et qui, ce soir, a « disparu ».
+
+## En bref
+
+- **Temps réel** : le board projeté, les téléphones des joueurs et l'écran de l'organisateur se synchronisent via Supabase Realtime.
+- **Épreuves extensibles par type** : blind test, cadenas, preuve photo/vidéo validée par l'organisateur, mini-jeu en canvas. Ajouter un type se fait en 3 endroits.
+- **Éditeur d'épreuves** dans l'interface d'administration.
+- **Réponses tolérantes** : casse, accents et fautes de frappe ignorés ; chaque tentative est enregistrée pour les statistiques.
+- **Code de données propre** : toutes les lectures/écritures passent par TanStack Query, sans `useEffect` pour les données.
+
+**Stack** : Next.js 16 · TypeScript · Tailwind v4 · Supabase (Postgres, Realtime, Storage) · TanStack Query
+
+---
 
 ## Principe
 
